@@ -35,7 +35,7 @@ import java.time.Instant;
         uniqueConstraints = @UniqueConstraint(name = "uk_result_sheets_event_id", columnNames = "event_id"),
         indexes = @Index(name = "idx_result_sheets_status", columnList = "status")
 )
-public class ResultSheet extends AuditableEntity {
+public class HojaResultados extends EntidadAuditable {
 
     @EqualsAndHashCode.Include
     @Id
@@ -44,7 +44,7 @@ public class ResultSheet extends AuditableEntity {
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "event_id", nullable = false)
-    private Event event;
+    private Evento event;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)

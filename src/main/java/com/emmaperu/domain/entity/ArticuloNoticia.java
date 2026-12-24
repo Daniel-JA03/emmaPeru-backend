@@ -32,7 +32,7 @@ import java.time.Instant;
                 @Index(name = "idx_news_articles_category", columnList = "category")
         }
 )
-public class NewsArticle extends AuditableEntity {
+public class ArticuloNoticia extends EntidadAuditable {
 
     @EqualsAndHashCode.Include
     @Id

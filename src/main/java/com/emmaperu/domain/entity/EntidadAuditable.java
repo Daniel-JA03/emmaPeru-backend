@@ -10,7 +10,7 @@ import java.time.Instant;
 
 @Getter
 @MappedSuperclass
-public abstract class AuditableEntity {
+public abstract class EntidadAuditable {
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

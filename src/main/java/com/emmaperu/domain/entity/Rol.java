@@ -19,13 +19,13 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 @Entity
 @Table(
         name = "roles",
         uniqueConstraints = @UniqueConstraint(name = "uk_roles_name", columnNames = "name")
 )
-public class Role {
+public class Rol {
 
     @EqualsAndHashCode.Include
     @Id

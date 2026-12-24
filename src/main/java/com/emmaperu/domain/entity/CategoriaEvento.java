@@ -27,21 +27,21 @@ import lombok.Setter;
         name = "event_categories",
         indexes = @Index(name = "idx_event_categories_category_id", columnList = "category_id")
 )
-public class EventCategory extends AuditableEntity {
+public class CategoriaEvento extends EntidadAuditable {
 
     @EqualsAndHashCode.Include
     @EmbeddedId
-    private EventCategoryId id;
+    private CategoriaEventoId id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @MapsId("eventId")
     @JoinColumn(name = "event_id", nullable = false)
-    private Event event;
+    private Evento event;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @MapsId("categoryId")
     @JoinColumn(name = "category_id", nullable = false)
-    private Category category;
+    private Categoria category;
 
     @Column(name = "active", nullable = false)
     private boolean active;

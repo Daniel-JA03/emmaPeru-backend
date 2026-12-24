@@ -33,7 +33,7 @@ import lombok.Setter;
                 columnList = "active, role, city"
         )
 )
-public class Member extends AuditableEntity {
+public class Miembro extends EntidadAuditable {
 
     @EqualsAndHashCode.Include
     @Id
@@ -56,7 +56,7 @@ public class Member extends AuditableEntity {
     private String specialty;
 
     @Column(name = "member_since", nullable = false, columnDefinition = "smallint unsigned")
-    private Integer memberSince;
+    private Short memberSince;
 
     @Column(name = "badge_code", nullable = false, length = 30)
     private String badgeCode;

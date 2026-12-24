@@ -38,7 +38,7 @@ import java.math.BigDecimal;
                 columnList = "event_id, active, sort_order"
         )
 )
-public class EventTicketType extends AuditableEntity {
+public class TipoEntradaEvento extends EntidadAuditable {
 
     @EqualsAndHashCode.Include
     @Id
@@ -47,7 +47,7 @@ public class EventTicketType extends AuditableEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "event_id", nullable = false)
-    private Event event;
+    private Evento event;
 
     @Column(name = "code", nullable = false, length = 30)
     private String code;

@@ -53,7 +53,7 @@ import java.time.Instant;
                 @Index(name = "idx_payments_status", columnList = "status")
         }
 )
-public class Payment extends AuditableEntity {
+public class Pago extends EntidadAuditable {
 
     @EqualsAndHashCode.Include
     @Id
@@ -62,7 +62,7 @@ public class Payment extends AuditableEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "registration_id", nullable = false)
-    private Registration registration;
+    private Inscripcion registration;
 
     @Column(name = "provider", length = 30)
     private String provider;

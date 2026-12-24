@@ -30,7 +30,7 @@ import lombok.Setter;
                 columnList = "active, category, sort_order"
         )
 )
-public class Sponsor extends AuditableEntity {
+public class Patrocinador extends EntidadAuditable {
 
     @EqualsAndHashCode.Include
     @Id

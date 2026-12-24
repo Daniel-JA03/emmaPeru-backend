@@ -36,7 +36,7 @@ import java.util.Set;
                 @UniqueConstraint(name = "uk_users_email", columnNames = "email")
         }
 )
-public class User extends AuditableEntity {
+public class Usuario extends EntidadAuditable {
 
     @EqualsAndHashCode.Include
     @Id
@@ -67,5 +67,5 @@ public class User extends AuditableEntity {
             ),
             indexes = @Index(name = "idx_user_roles_role_id", columnList = "role_id")
     )
-        private Set<Role> roles = new HashSet<>();
-    }
+    private Set<Rol> roles = new HashSet<>();
+}

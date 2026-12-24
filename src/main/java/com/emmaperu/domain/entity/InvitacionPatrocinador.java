@@ -38,7 +38,7 @@ import java.time.Instant;
         ),
         indexes = @Index(name = "idx_sponsor_invitations_event_id", columnList = "event_id")
 )
-public class SponsorInvitation extends AuditableEntity {
+public class InvitacionPatrocinador extends EntidadAuditable {
 
     @EqualsAndHashCode.Include
     @Id
@@ -47,7 +47,7 @@ public class SponsorInvitation extends AuditableEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "event_id", nullable = false)
-    private Event event;
+    private Evento event;
 
     @Column(name = "code_hash", nullable = false, length = 255)
     private String codeHash;

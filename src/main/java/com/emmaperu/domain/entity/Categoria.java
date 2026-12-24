@@ -5,7 +5,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
@@ -15,8 +14,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.Instant;
-
 @Getter
 @Setter
 @NoArgsConstructor
@@ -25,29 +22,25 @@ import java.time.Instant;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 @Entity
 @Table(
-        name = "newsletter_subscribers",
-        uniqueConstraints = @UniqueConstraint(
-                name = "uk_newsletter_subscribers_email",
-                columnNames = "email"
-        ),
-        indexes = @Index(name = "idx_newsletter_subscribers_status", columnList = "status")
+        name = "categories",
+        uniqueConstraints = @UniqueConstraint(name = "uk_categories_code", columnNames = "code")
 )
-public class NewsletterSubscriber extends AuditableEntity {
+public class Categoria extends EntidadAuditable {
 
     @EqualsAndHashCode.Include
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "email", nullable = false, length = 255)
-    private String email;
+    @Column(name = "code", nullable = false, length = 50)
+    private String code;
 
-    @Column(name = "status", nullable = false, length = 30)
-    private String status;
+    @Column(name = "name", nullable = false, length = 100)
+    private String name;
 
-    @Column(name = "subscribed_at", nullable = false)
-    private Instant subscribedAt;
+    @Column(name = "description", length = 255)
+    private String description;
 
-    @Column(name = "unsubscribed_at")
-    private Instant unsubscribedAt;
+    @Column(name = "active", nullable = false)
+    private boolean active;
 }
