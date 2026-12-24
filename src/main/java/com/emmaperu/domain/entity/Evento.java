@@ -33,7 +33,7 @@ import java.time.Instant;
                 @Index(name = "idx_events_start_at", columnList = "start_at")
         }
 )
-public class Event extends AuditableEntity {
+public class Evento extends EntidadAuditable {
 
     @EqualsAndHashCode.Include
     @Id

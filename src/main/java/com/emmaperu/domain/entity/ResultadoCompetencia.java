@@ -47,7 +47,7 @@ import java.math.BigDecimal;
                 @Index(name = "idx_competition_results_category_id", columnList = "category_id")
         }
 )
-public class CompetitionResult extends AuditableEntity {
+public class ResultadoCompetencia extends EntidadAuditable {
 
     @EqualsAndHashCode.Include
     @Id
@@ -56,11 +56,11 @@ public class CompetitionResult extends AuditableEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "result_sheet_id", nullable = false)
-    private ResultSheet resultSheet;
+    private HojaResultados resultSheet;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "registration_participant_id")
-    private RegistrationParticipant registrationParticipant;
+    private ParticipanteInscripcion registrationParticipant;
 
     @Column(name = "position", nullable = false)
     private Integer position;
@@ -76,7 +76,7 @@ public class CompetitionResult extends AuditableEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")
-    private Category category;
+    private Categoria category;
 
     @Column(name = "category_name", length = 100)
     private String categoryName;

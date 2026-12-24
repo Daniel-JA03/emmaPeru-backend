@@ -11,9 +11,9 @@
   - `spring-boot-devtools` (`developmentOnly`)
   - JJWT `0.11.5`: `jjwt-api`, `jjwt-impl`, `jjwt-jackson`
   - Tests: starters `spring-boot-starter-data-jpa-test`, `-security-test`, `-webmvc-test`, JUnit Platform Launcher; JUnit 5.
-- **No declarado:** `spring-boot-starter-validation`, Flyway/Liquibase, MapStruct, correo, Testcontainers ni base de datos en memoria.
-- `src/main/resources/application.yaml` solo contiene `spring.application.name: emmaperu`. No hay datasource, JPA, perfiles, JWT, CORS ni correo configurados.
-- Código real: `EmmaperuApplication`, `EmmaperuApplicationTests`, las 19 entidades JPA del núcleo en `domain.entity` (con `AuditableEntity` y `EventCategoryId`, y la relación ManyToMany `User.roles` mediante `user_roles`) y los enums en `domain.enums`. El resto de paquetes existe como directorio vacío; **no hay repositories, DTO, mappers, services, controllers, seguridad ni configuración de datasource/migraciones implementados**.
+- **No declarado:** `spring-boot-starter-validation`, Flyway/Liquibase, MapStruct, dependencia de correo (aunque `application.yaml` tiene configuración SMTP), Testcontainers ni base de datos en memoria.
+- `src/main/resources/application.yaml` configura datasource MySQL por variables de entorno (`DB_HOST`, `DB_PORT`, `DB_NAME`, `USER_NAME`, `PASSWORD_DB`), JPA con `ddl-auto: update`, correo SMTP y JWT (`SECRET`, `expiration`). No hay perfiles ni migraciones versionadas configuradas.
+- Código real: `EmmaperuApplication`, `EmmaperuApplicationTests`, las 19 entidades JPA del núcleo en `domain.entity` (nombres en español, con `EntidadAuditable`, `CategoriaEventoId` y la relación ManyToMany `Usuario.roles` mediante `user_roles`), los enums en `domain.enums`, `IUsuarioRepository` en `domain.repository` y la configuración/componentes de seguridad en `security` (`SecurityConfig`, `CustomUserDetailService`, `JwtAuthenticationFilter`, `JwtUtil`). El resto de paquetes existe como directorio vacío; **no hay DTO, mappers, services, controllers ni migraciones implementados**.
 
 ## Arquitectura backend
 
@@ -27,12 +27,14 @@ com.emmaperu
 │   ├── mapper/              (vacío)
 │   └── service/impl/        (vacío)
 ├── domain
-│   ├── entity/              (entidades JPA del núcleo, AuditableEntity y EventCategoryId)
+│   ├── entity/              (19 entidades JPA en español, EntidadAuditable y CategoriaEventoId)
 │   ├── enums/               (enums de estados y tipos)
-│   └── repository/          (vacío)
+│   └── repository/          (IUsuarioRepository)
 ├── security
-│   ├── filter/              (vacío)
-│   └── util/                (vacío)
+│   ├── SecurityConfig.java
+│   ├── CustomUserDetailService.java
+│   ├── filter/              (JwtAuthenticationFilter)
+│   └── util/                (JwtUtil)
 └── web
     ├── config/              (vacío)
     ├── controller/          (vacío)
@@ -48,23 +50,58 @@ Responsabilidades previstas:
 - `application.dto`: DTO de entrada y salida.
 - `application.mapper`: conversión entre entidades y DTO.
 - `domain.entity`: entidades JPA; `domain.repository`: repositorios Spring Data.
-- `security.filter` y `security.util`: filtros, JWT y utilidades de seguridad. La configuración de seguridad (`security.config`) no existe todavía; crearla cuando se implemente Spring Security.
+- `security.filter` y `security.util`: filtros, JWT y utilidades de seguridad. `SecurityConfig` concentra la configuración de Spring Security, CORS y `PasswordEncoder`.
 
 Dirección de dependencias: `web → application → domain`; `security` es transversal. Los controladores no deben acceder directamente a repositorios ni devolver entidades JPA.
 
-## Convenciones para entidades JPA
+## Convenciones y estándares para entidades JPA
 
 > Aplicadas a las entidades JPA del núcleo ya implementadas en `domain.entity`.
 
-- Usar `@Entity` y `@Table(name = "...")` con tablas en plural y `snake_case` (por ejemplo, `events`, `event_ticket_types`). Columnas en `snake_case`; atributos Java en `camelCase`.
-- Clave primaria `Long id` con `@GeneratedValue(strategy = GenerationType.IDENTITY)`.
+### Nomenclatura y modelo
+
+- Todas las clases de entidades Java deben tener nombres en español (por ejemplo, `Usuario`, `Rol`, `Evento`, `Inscripcion`, `Pago`, `Patrocinador`).
+- Los nombres de las tablas y columnas de MySQL deben conservarse en inglés y `snake_case` según el modelo ER aprobado (por ejemplo, `users`, `events`, `event_ticket_types`, `password_hash`). No traducir tablas ni columnas al renombrar clases Java.
+- Usar `@Entity` y `@Table(name = "...")` con tablas en plural y `snake_case`; atributos Java en `camelCase`.
+- Clave primaria `Long id` con `@GeneratedValue(strategy = GenerationType.IDENTITY)`, salvo claves compuestas justificadas por el modelo ER.
 - Dinero con `BigDecimal` (`precision = 10, scale = 2`); porcentajes/tarifas con `BigDecimal` (por ejemplo, `precision = 5, scale = 4`); nunca `double`/`float`.
 - Fechas: `Instant` para instantes en UTC (`DATETIME(6)`), `LocalDate` para fechas sin hora (`DATE`). Configurar la aplicación y MySQL en UTC.
 - Enums persistidos con `@Enumerated(EnumType.STRING)` (columna `VARCHAR`); nunca ordinales.
-- Relaciones `@ManyToOne`/`@OneToOne` con `fetch = FetchType.LAZY` cuando corresponda; usar `mappedBy` en el lado inverso y cargar relaciones necesarias con `@EntityGraph` o consultas específicas.
-- Evitar `@Data` de Lombok en entidades JPA; usar `@Getter`, `@Setter`, `@NoArgsConstructor`, `@AllArgsConstructor` y `@Builder` (con `@Builder.Default` en colecciones y valores iniciales), reservando `@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)` sobre el identificador. No generar `toString` sobre relaciones lazy.
-- Campos de auditoría `createdAt`/`updatedAt`; usar `active` o un campo de estado en lugar de borrado físico cuando exista historial.
-- Las restricciones e índices (FK, `UNIQUE`, `CHECK`, índices de consulta) deben reflejarse en migraciones SQL, no solo en anotaciones.
+- `EntidadAuditable` centraliza los campos de auditoría `createdAt`/`updatedAt`; no duplicar esos campos en las entidades que heredan de ella.
+- Usar `active` o un campo de estado en lugar de borrado físico cuando exista historial.
+- No modificar el modelo ER sin autorización: no inventar, eliminar ni cambiar campos, relaciones, cardinalidades, restricciones o entidades sin justificación aprobada.
+- No crear entidades para funcionalidades expresamente excluidas de la versión 1.
+
+### Lombok
+
+- Utilizar Lombok para reducir código repetitivo en las entidades JPA.
+- Preferir `@Getter`, `@Setter`, `@NoArgsConstructor`, `@AllArgsConstructor` y `@Builder`.
+- Utilizar `@Builder.Default` para colecciones inicializadas y valores por defecto, por ejemplo `Usuario.roles`, `InvitacionPatrocinador.usedCount` y `EventoWebhookPago.retryCount`.
+- Utilizar `@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)` de manera segura, incluyendo únicamente el identificador con `@EqualsAndHashCode.Include`. No incluir relaciones, colecciones ni asociaciones en `equals`/`hashCode`.
+- No utilizar `@Data` indiscriminadamente en entidades JPA. Evitar `toString` sobre relaciones lazy o colecciones para no provocar recursividad, exposición de datos sensibles ni `LazyInitializationException`.
+- Conservar los constructores y métodos necesarios para el funcionamiento de JPA; no reemplazar `@NoArgsConstructor` por constructores manuales innecesarios.
+
+### Relaciones JPA
+
+- Preferir `FetchType.LAZY` para las relaciones. No usar `EAGER` sin justificación documentada; cargar relaciones necesarias con `@EntityGraph`, `join fetch` o consultas específicas.
+- Utilizar `@ManyToOne`, `@OneToMany`, `@OneToOne`, `@ManyToMany`, `@JoinColumn`, `@JoinTable`, `@EmbeddedId` y `@MapsId` según las cardinalidades del modelo ER.
+- No crear entidades intermedias innecesarias. Mantener entidades de asociación cuando tengan atributos propios o representen reglas de negocio, como `CategoriaEvento`/`CategoriaEventoId`.
+- No agregar colecciones inversas si no son necesarias para los casos de uso; evitar relaciones bidireccionales innecesarias.
+- Justificar las restricciones `UNIQUE` y los índices por reglas de negocio o consultas concretas. No agregarlos por costumbre ni duplicar índices cubiertos por PK o `UNIQUE`.
+- Las restricciones e índices (FK, `UNIQUE`, `CHECK`, índices de consulta) deben reflejarse en migraciones SQL cuando se implemente la estrategia de migraciones, no solo en anotaciones.
+
+### Decisiones específicas aprobadas
+
+- **Usuario y Rol:** `Usuario.roles` es `@ManyToMany(fetch = FetchType.LAZY)` con `@JoinTable(name = "user_roles")`, `joinColumns = user_id`, `inverseJoinColumns = role_id`, `Set<Rol>` y `@Builder.Default`. La combinación `user_id + role_id` debe ser única. `Rol` no tiene colección inversa de usuarios. No mantener `UsuarioRol` ni `UsuarioRolId` si solo representan la tabla de unión.
+- **Usuario:** conservar `password_hash` (`passwordHash` en Java), no una columna `password`. `username` y `email` son únicos. No agregar `failedAttempts` ni `accountLocked` sin una decisión de seguridad documentada.
+- **Rol:** `name` único.
+- **Categorías y tipos de entrada:** `categories.code` único; `event_ticket_types` tiene unicidad por `event_id + code`; `event_categories` tiene PK/unicidad por `event_id + category_id`.
+- **Pagos:** `payments.provider_reference` y `payments.idempotency_key` únicos; `approved_registration_id` único y nullable, respaldado por una columna generada en MySQL que solo toma `registration_id` cuando el pago está aprobado. `EventoWebhookPago.payment_id` es nullable y `provider + provider_event_id` es único.
+- **Inscripciones:** conservar importes y tarifas en `BigDecimal`, estados con `@Enumerated(EnumType.STRING)` y la relación opcional con la invitación de patrocinador mediante `sponsor_invitation_id`.
+- **Patrocinadores:** `Patrocinador` e `InvitacionPatrocinador` son entidades diferentes. `InvitacionPatrocinador` conserva su relación obligatoria con `Evento`; la relación opcional con `Inscripcion` se representa mediante `Inscripcion.sponsorInvitation` y la FK `registrations.sponsor_invitation_id`. No crear relaciones no contempladas en el ER.
+- **Participantes:** `ParticipanteInscripcion` pertenece a una `Inscripcion`; la combinación `registration_id + document_type + document_number` es única. La categoría del participante es opcional.
+- **Resultados:** `HojaResultados` tiene una relación única con `Evento` (`UNIQUE(event_id)`). `CronicaEvento` permite varias crónicas por evento. `ResultadoCompetencia` conserva las unicidades por hoja/división/posición y por hoja/participante.
+- **Miembros:** `member_since` debe ser compatible con `SMALLINT` en MySQL; en Java se usa `Short`.
 - No modelar todavía reglas de negocio no decididas: tipo de cambio de evento/competición, precio por evento vs. por entrada vs. por categoría, cupo por evento/entrada/categoría, impuestos, inscripción individual vs. múltiple, etc. Confirmar primero.
 
 ## DTO y mappers
@@ -92,7 +129,7 @@ Dirección de dependencias: `web → application → domain`; `security` es tran
 - Las reglas de negocio viven aquí: validación de estados, cálculo de precios/tarifas/impuestos/cupos, generación única de códigos, expiración de reservas y confirmación de pagos.
 - Los pagos y webhooks deben ser idempotentes; un pago aprobado no debe confirmar dos veces una inscripción. No almacenar número de tarjeta, vencimiento, CVV ni tokens sensibles.
 - Cualquier integración con pasarela de pago debe quedar detrás de una abstracción acordada; hoy no hay proveedor definido ni código de pagos.
-- No implementar autenticación, inscripción, pagos ni módulos administrativos hasta que el contrato y las decisiones de negocio estén confirmados.
+- No implementar nuevos flujos de autenticación, inscripción, pagos ni módulos administrativos hasta que el contrato y las decisiones de negocio estén confirmados.
 
 ### Controllers
 
@@ -105,10 +142,11 @@ Dirección de dependencias: `web → application → domain`; `security` es tran
 
 ## Persistencia con MySQL
 
-> La persistencia aún no está configurada; estas son convenciones previstas.
+> La persistencia ya tiene datasource configurado; las migraciones versionadas siguen pendientes.
 
-- El driver `mysql-connector-j` está declarado, pero `application.yaml` no tiene datasource. Configurar URL, usuario y contraseña por variables de entorno o perfiles; nunca en el repositorio. La versión de MySQL no está declarada: confirmarla antes de asumir características específicas.
-- Cuando se implemente el esquema, usar migraciones versionadas (Flyway o Liquibase; decisión pendiente) y `spring.jpa.hibernate.ddl-auto=validate`. Evitar `create`/`update` en producción.
+- El driver `mysql-connector-j` está declarado y `application.yaml` configura el datasource mediante variables de entorno (`DB_HOST`, `DB_PORT`, `DB_NAME`, `USER_NAME`, `PASSWORD_DB`). Nunca versionar credenciales reales. La versión de MySQL no está declarada: confirmarla antes de asumir características específicas.
+- Actualmente `spring.jpa.hibernate.ddl-auto` es `update` para desarrollo. Cuando se implemente el esquema, usar migraciones versionadas (Flyway o Liquibase; decisión pendiente) y `spring.jpa.hibernate.ddl-auto=validate`. Evitar `create`/`update` en producción.
+- La columna generada `payments.approved_registration_id` y las restricciones/índices deben quedar definidos en migraciones SQL; `ddl-auto: update` no garantiza una columna generada ni renombres de columnas.
 - Motor InnoDB, charset `utf8mb4`; claves `BIGINT`; nombres `snake_case`; restricciones `UNIQUE` para slugs, códigos, emails normalizados y referencias de proveedor; índices en claves foráneas y columnas de filtro/orden.
 - Importes `DECIMAL(10,2)`; moneda `CHAR(3)`; timestamps `DATETIME(6)` en UTC.
 - Integridad y concurrencia: una inscripción debe reservar cupo de forma transaccional; las pendientes de pago deben expirar tras un tiempo configurable (decisión de negocio pendiente); los pagos necesitan clave de idempotencia/referencia única; no duplicar una inscripción ni un pago por reintentos.
@@ -118,8 +156,9 @@ Dirección de dependencias: `web → application → domain`; `security` es tran
 
 ### Seguridad
 
-- Spring Security y JJWT están declarados, pero **no hay** `SecurityFilterChain`, autenticación, JWT funcional, `UserDetailsService`, `PasswordEncoder` ni CORS configurados.
-- Implementación prevista: API stateless con JWT (filtro en `security.filter`, utilidades en `security.util`), contraseñas con hash (por ejemplo, BCrypt mediante `PasswordEncoder`) y roles `ADMIN`/`USER` como mínimo, según lo observado en el frontend.
+- Spring Security y JJWT están configurados parcialmente: existen `SecurityConfig`, `CustomUserDetailService`, `JwtAuthenticationFilter`, `JwtUtil`, `PasswordEncoder` BCrypt, autenticación stateless y CORS. No hay todavía controlador de login ni endpoints de autenticación implementados.
+- La API debe mantenerse stateless con JWT, contraseñas con hash BCrypt y roles `ADMIN`/`USER` como mínimo, según lo observado en el frontend.
+- `CustomUserDetailService` carga `Usuario` con `@EntityGraph(attributePaths = "roles")` en `IUsuarioRepository.findByUsername` para evitar acceder a `roles` lazy fuera de transacción.
 - La política de login del frontend (3 intentos, bloqueo de 30 s, respuesta 423) es una simulación local. Si se traslada al backend, persistir intentos/bloqueo y acordar el contrato de error antes de implementarla.
 - Configurar CORS con orígenes permitidos explícitos y credenciales según despliegue; no usar comodines inseguros.
 - No registrar tokens, contraseñas, datos de tarjetas ni datos personales completos en logs. Los secretos JWT y de base de datos van por variables de entorno.

@@ -41,7 +41,7 @@ import java.time.Instant;
                 @Index(name = "idx_registrations_sponsor_invitation_id", columnList = "sponsor_invitation_id")
         }
 )
-public class Registration extends AuditableEntity {
+public class Inscripcion extends EntidadAuditable {
 
     @EqualsAndHashCode.Include
     @Id
@@ -53,19 +53,19 @@ public class Registration extends AuditableEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    private Usuario user;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "event_id", nullable = false)
-    private Event event;
+    private Evento event;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ticket_type_id", nullable = false)
-    private EventTicketType ticketType;
+    private TipoEntradaEvento ticketType;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sponsor_invitation_id")
-    private SponsorInvitation sponsorInvitation;
+    private InvitacionPatrocinador sponsorInvitation;
 
     @Column(name = "quantity", nullable = false)
     private Integer quantity;

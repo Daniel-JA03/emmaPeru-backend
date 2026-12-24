@@ -39,7 +39,7 @@ import lombok.Setter;
                 columnList = "category_id"
         )
 )
-public class RegistrationParticipant extends AuditableEntity {
+public class ParticipanteInscripcion extends EntidadAuditable {
 
     @EqualsAndHashCode.Include
     @Id
@@ -48,7 +48,7 @@ public class RegistrationParticipant extends AuditableEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "registration_id", nullable = false)
-    private Registration registration;
+    private Inscripcion registration;
 
     @Column(name = "first_name", nullable = false, length = 100)
     private String firstName;
@@ -77,5 +77,5 @@ public class RegistrationParticipant extends AuditableEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")
-    private Category category;
+    private Categoria category;
 }

@@ -36,7 +36,7 @@ import java.time.Instant;
                 @Index(name = "idx_event_reports_city", columnList = "city")
         }
 )
-public class EventReport extends AuditableEntity {
+public class CronicaEvento extends EntidadAuditable {
 
     @EqualsAndHashCode.Include
     @Id
@@ -45,7 +45,7 @@ public class EventReport extends AuditableEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "event_id")
-    private Event event;
+    private Evento event;
 
     @Column(name = "slug", nullable = false, length = 180)
     private String slug;

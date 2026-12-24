@@ -28,7 +28,7 @@ import java.time.Instant;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 @Entity
 @Table(
         name = "payment_webhook_events",
@@ -48,7 +48,7 @@ import java.time.Instant;
                 @Index(name = "idx_payment_webhook_events_payment_id", columnList = "payment_id")
         }
 )
-public class PaymentWebhookEvent {
+public class EventoWebhookPago {
 
     @EqualsAndHashCode.Include
     @Id
@@ -57,7 +57,7 @@ public class PaymentWebhookEvent {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "payment_id")
-    private Payment payment;
+    private Pago payment;
 
     @Column(name = "provider", nullable = false, length = 30)
     private String provider;

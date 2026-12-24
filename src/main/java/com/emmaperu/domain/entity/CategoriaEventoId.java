@@ -18,7 +18,7 @@ import java.io.Serializable;
 @AllArgsConstructor
 @Builder
 @EqualsAndHashCode
-public class EventCategoryId implements Serializable {
+public class CategoriaEventoId implements Serializable {
 
     @Column(name = "event_id", nullable = false)
     private Long eventId;

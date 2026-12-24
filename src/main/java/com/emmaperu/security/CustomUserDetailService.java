@@ -1,5 +1,6 @@
 package com.emmaperu.security;
 
+import com.emmaperu.domain.entity.Usuario;
 import com.emmaperu.domain.repository.IUsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -16,11 +17,11 @@ public class CustomUserDetailService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        com.emmaperu.domain.entity.User usuario = repository.findByUsername(username)
+        Usuario usuario = repository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario no registrado"));
         return new User(
                 usuario.getUsername(),
-                usuario.getPassword(),
+                usuario.getPasswordHash(),
                 usuario.getRoles().stream()
                         .map(r -> new SimpleGrantedAuthority(r.getName()))
                         .toList()

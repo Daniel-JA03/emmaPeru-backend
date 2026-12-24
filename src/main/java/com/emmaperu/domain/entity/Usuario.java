@@ -12,17 +12,23 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.HashSet;
 import java.util.Set;
 
-@Entity
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
+@Entity
 @Table(
         name = "users",
         uniqueConstraints = {
@@ -30,7 +36,7 @@ import java.util.Set;
                 @UniqueConstraint(name = "uk_users_email", columnNames = "email")
         }
 )
-public class User extends AuditableEntity {
+public class Usuario extends EntidadAuditable {
 
     @EqualsAndHashCode.Include
     @Id
@@ -43,8 +49,8 @@ public class User extends AuditableEntity {
     @Column(name = "email", nullable = false, length = 255)
     private String email;
 
-    @Column(name = "password", nullable = false, length = 255)
-    private String password;
+    @Column(name = "password_hash", nullable = false, length = 255)
+    private String passwordHash;
 
     @Column(name = "active", nullable = false)
     private boolean active;
@@ -61,6 +67,5 @@ public class User extends AuditableEntity {
             ),
             indexes = @Index(name = "idx_user_roles_role_id", columnList = "role_id")
     )
-
-    private Set<Role> roles = new HashSet<>();
-    }
+    private Set<Rol> roles = new HashSet<>();
+}
