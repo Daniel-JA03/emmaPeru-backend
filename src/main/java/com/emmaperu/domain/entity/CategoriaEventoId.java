@@ -11,6 +11,13 @@ import lombok.Setter;
 
 import java.io.Serializable;
 
+/**
+ * Clave compuesta de {@link CategoriaEvento}, formada por el identificador del
+ * evento y el de la categoría.
+ * <p>
+ * No es una entidad ni se administra de forma independiente; da soporte a la
+ * tabla {@code event_categories} que relaciona eventos con categorías habilitadas.
+ */
 @Embeddable
 @Getter
 @Setter

@@ -15,6 +15,16 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Empresa patrocinadora o colaboradora que aparece en el directorio público de
+ * Patrocinadores de Emma Perú.
+ * <p>
+ * Alimenta la sección Patrocinadores y puede aportar marcas destacadas a Inicio.
+ * Contiene datos de marca, categoría de campaña, país, contacto, enlaces y orden
+ * de presentación. Se administra desde el módulo «Patrocinadores». No representa
+ * una invitación ni una autorización de inscripción: ese concepto corresponde a
+ * {@link InvitacionPatrocinador}.
+ */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -43,6 +53,9 @@ public class Patrocinador extends EntidadAuditable {
     @Column(name = "logo_url", nullable = false, length = 500)
     private String logoUrl;
 
+    /**
+     * Categoría de campaña mostrada en el directorio, por ejemplo patrocinador oficial.
+     */
     @Column(name = "category", nullable = false, length = 100)
     private String category;
 

@@ -14,6 +14,16 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Categoría de competencia de Emma Perú (por ejemplo, Sound Quality, Instalación,
+ * ESPL/ESQL o Multimedia).
+ * <p>
+ * Alimenta las categorías disponibles del Calendario, la selección de categoría
+ * del wizard de Inscripción y la clasificación de Resultados. No representa las
+ * categorías editoriales de noticias ni las categorías comerciales de patrocinadores.
+ * Se administra desde el módulo «Eventos y categorías» y se habilita por evento a
+ * través de {@link CategoriaEvento}.
+ */
 @Getter
 @Setter
 @NoArgsConstructor
