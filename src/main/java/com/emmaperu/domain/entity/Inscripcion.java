@@ -1,6 +1,6 @@
 package com.emmaperu.domain.entity;
 
-import com.emmaperu.domain.enums.RegistrationStatus;
+import com.emmaperu.domain.enums.EstadoInscripcion;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -24,6 +24,20 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.Instant;
 
+/**
+ * Inscripción de un {@link Usuario} a un {@link Evento} de Emma Perú.
+ * <p>
+ * Es la entidad central del wizard de Inscripción y conserva los datos económicos
+ * del proceso (precio unitario, subtotal, tarifa de servicio, total y moneda) como
+ * snapshots históricos, además del estado, la expiración de la reserva y la
+ * confirmación. Se administra desde el módulo «Inscripciones». Se relaciona con
+ * usuario, evento, tipo de entrada y, opcionalmente, una invitación de patrocinador;
+ * los participantes se asocian mediante {@link ParticipanteInscripcion}.
+ * <p>
+ * El tipo de entrada y las categorías elegidas deben pertenecer o estar habilitados
+ * para el evento; esa validación y el cálculo de importes corresponden a la futura
+ * capa de servicios. No se elimina físicamente para conservar historial.
+ */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -59,10 +73,16 @@ public class Inscripcion extends EntidadAuditable {
     @JoinColumn(name = "event_id", nullable = false)
     private Evento event;
 
+    /**
+     * Tipo de entrada elegido; debe pertenecer al evento de esta inscripción.
+     */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ticket_type_id", nullable = false)
     private TipoEntradaEvento ticketType;
 
+    /**
+     * Invitación de patrocinador que autoriza esta inscripción, si corresponde.
+     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sponsor_invitation_id")
     private InvitacionPatrocinador sponsorInvitation;
@@ -90,7 +110,7 @@ public class Inscripcion extends EntidadAuditable {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
-    private RegistrationStatus status;
+    private EstadoInscripcion status;
 
     @Column(name = "reservation_expires_at")
     private Instant reservationExpiresAt;

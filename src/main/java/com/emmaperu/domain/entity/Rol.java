@@ -14,6 +14,14 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Rol de autorización asignable a un {@link Usuario} de Emma Perú.
+ * <p>
+ * Representa permisos funcionales como {@code ADMIN} o {@code USER}; se utiliza
+ * en el inicio de sesión y en la protección de rutas administrativas. Se administra
+ * desde el módulo «Usuarios y seguridad». No mantiene colección inversa de usuarios:
+ * la relación se define en {@link Usuario#getRoles()}.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

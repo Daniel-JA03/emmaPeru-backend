@@ -1,6 +1,6 @@
 package com.emmaperu.domain.entity;
 
-import com.emmaperu.domain.enums.ResultSheetStatus;
+import com.emmaperu.domain.enums.EstadoHojaResultados;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -23,6 +23,14 @@ import lombok.Setter;
 
 import java.time.Instant;
 
+/**
+ * Hoja de resultados de un {@link Evento} de Emma Perú.
+ * <p>
+ * Alimenta la sección pública Resultados. Existe como máximo una hoja por evento,
+ * garantizada por la clave única de la FK; las filas individuales se almacenan en
+ * {@link ResultadoCompetencia}. Se administra desde el módulo «Resultados», donde
+ * se prepara y publica. No se elimina físicamente para conservar el historial.
+ */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -48,7 +56,7 @@ public class HojaResultados extends EntidadAuditable {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
-    private ResultSheetStatus status;
+    private EstadoHojaResultados status;
 
     @Column(name = "published_at")
     private Instant publishedAt;

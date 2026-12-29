@@ -20,6 +20,16 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 
+/**
+ * Modalidad de entrada o participación disponible para un {@link Evento}, como
+ * competidor, espectador o invitado de patrocinador.
+ * <p>
+ * Se muestra durante el proceso de Inscripción con su precio, moneda, ícono y
+ * beneficios. Será administrada desde el módulo «Tipos de entrada» del panel.
+ * Pertenece a un único evento y su combinación evento-código es única. El campo
+ * {@code perks} se almacena como JSON y debe exponerse como lista en la futura API.
+ * El precio y la moneda se conservan como datos históricos de la inscripción.
+ */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -67,6 +77,9 @@ public class TipoEntradaEvento extends EntidadAuditable {
     @Column(name = "icon", length = 50)
     private String icon;
 
+    /**
+     * Lista de beneficios en formato JSON; la API futura la convertirá en arreglo.
+     */
     @Column(name = "perks", columnDefinition = "json")
     private String perks;
 

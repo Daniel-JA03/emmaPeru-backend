@@ -1,7 +1,10 @@
 package com.emmaperu.domain.entity;
 
+import com.emmaperu.domain.enums.EstadoPublicacion;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -20,6 +23,17 @@ import lombok.Setter;
 
 import java.time.Instant;
 
+/**
+ * Crónica o reportaje de una actividad realizada por Emma Perú.
+ * <p>
+ * Alimenta la sección pública «Crónicas de eventos» y los contenidos narrativos
+ * destacados de Inicio. Puede asociarse de forma opcional a un {@link Evento}, lo
+ * que permite publicar crónicas de capacitaciones u otras actividades sin evento.
+ * Se administra desde el módulo «Crónicas de eventos», con estados de borrador,
+ * publicado y archivado. Los campos de métricas y {@code highlights} (JSON) son
+ * informativos; la existencia de resultados se deriva de la hoja publicada y no se
+ * almacena aquí. Permite varias crónicas por evento y no se elimina físicamente.
+ */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -43,6 +57,9 @@ public class CronicaEvento extends EntidadAuditable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /**
+     * Evento relacionado, si la crónica corresponde a una fecha de competencia.
+     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "event_id")
     private Evento event;
@@ -71,6 +88,9 @@ public class CronicaEvento extends EntidadAuditable {
     @Column(name = "full_report", nullable = false, columnDefinition = "longtext")
     private String fullReport;
 
+    /**
+     * Puntos destacados en formato JSON; la API futura los expondrá como lista.
+     */
     @Column(name = "highlights", columnDefinition = "json")
     private String highlights;
 
@@ -86,8 +106,9 @@ public class CronicaEvento extends EntidadAuditable {
     @Column(name = "featured", nullable = false)
     private boolean featured;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
-    private String status;
+    private EstadoPublicacion status;
 
     @Column(name = "published_at")
     private Instant publishedAt;

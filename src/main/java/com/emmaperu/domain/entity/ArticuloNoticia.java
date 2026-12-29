@@ -1,7 +1,11 @@
 package com.emmaperu.domain.entity;
 
+import com.emmaperu.domain.enums.CategoriaNoticia;
+import com.emmaperu.domain.enums.EstadoPublicacion;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -17,6 +21,16 @@ import lombok.Setter;
 
 import java.time.Instant;
 
+/**
+ * Noticia o artículo publicado por Emma Perú.
+ * <p>
+ * Alimenta la sección pública Noticias y los contenidos destacados de Inicio.
+ * Contiene título, categoría editorial, extracto, contenido, imagen, tiempo de
+ * lectura, estado de publicación y un enlace interno opcional. Se administra desde
+ * el módulo «Noticias». El contenido se almacena como texto y la API futura definirá
+ * su formato de párrafos; el enlace relacionado apunta a rutas públicas existentes.
+ * No se elimina físicamente para conservar historial editorial.
+ */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -45,8 +59,9 @@ public class ArticuloNoticia extends EntidadAuditable {
     @Column(name = "title", nullable = false, length = 200)
     private String title;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "category", nullable = false, length = 30)
-    private String category;
+    private CategoriaNoticia category;
 
     @Column(name = "excerpt", nullable = false, length = 500)
     private String excerpt;
@@ -69,8 +84,9 @@ public class ArticuloNoticia extends EntidadAuditable {
     @Column(name = "related_route_path", length = 255)
     private String relatedRoutePath;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
-    private String status;
+    private EstadoPublicacion status;
 
     @Column(name = "published_at")
     private Instant publishedAt;

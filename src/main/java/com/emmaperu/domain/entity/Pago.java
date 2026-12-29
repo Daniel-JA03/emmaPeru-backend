@@ -1,7 +1,7 @@
 package com.emmaperu.domain.entity;
 
-import com.emmaperu.domain.enums.PaymentMethod;
-import com.emmaperu.domain.enums.PaymentStatus;
+import com.emmaperu.domain.enums.EstadoPago;
+import com.emmaperu.domain.enums.MetodoPago;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -25,6 +25,16 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.Instant;
 
+/**
+ * Pago o intento de pago de una {@link Inscripcion} de Emma Perú.
+ * <p>
+ * Permite controlar el método, estado, importe, moneda y referencias de la pasarela,
+ * así como la conciliación desde el módulo interno «Pagos» del administrador. No
+ * almacena datos sensibles de tarjeta. Una inscripción no puede tener más de un pago
+ * aprobado: la columna generada {@code approved_registration_id} es única y solo se
+ * completa cuando el estado es aprobado. Las referencias del proveedor y la clave de
+ * idempotencia son únicas. No se elimina físicamente para conservar trazabilidad.
+ */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -69,11 +79,11 @@ public class Pago extends EntidadAuditable {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "method", nullable = false, length = 20)
-    private PaymentMethod method;
+    private MetodoPago method;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
-    private PaymentStatus status;
+    private EstadoPago status;
 
     @Column(name = "provider_status", length = 50)
     private String providerStatus;
@@ -92,7 +102,7 @@ public class Pago extends EntidadAuditable {
 
     /**
      * Columna generada en base de datos: toma el valor de registration_id solo cuando
-     * status = 'APPROVED' y NULL en cualquier otro caso. Su UNIQUE garantiza un único
+     * status = 'APROBADO' y NULL en cualquier otro caso. Su UNIQUE garantiza un único
      * pago aprobado por inscripción. Es de solo lectura desde JPA.
      */
     @Column(name = "approved_registration_id", insertable = false, updatable = false)

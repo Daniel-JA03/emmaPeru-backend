@@ -16,6 +16,16 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Asociación que habilita una {@link Categoria} de competencia dentro de un
+ * {@link Evento}.
+ * <p>
+ * Permite que el Calendario muestre las categorías disponibles de cada evento y
+ * que la Inscripción valide que la categoría elegida por el participante esté
+ * habilitada. Se administra desde el módulo «Eventos y categorías». Su clave
+ * compuesta es {@link CategoriaEventoId}; las relaciones ManyToOne son perezosas
+ * y no se exponen colecciones inversas.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

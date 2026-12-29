@@ -1,6 +1,6 @@
 package com.emmaperu.domain.entity;
 
-import com.emmaperu.domain.enums.WebhookEventStatus;
+import com.emmaperu.domain.enums.EstadoEventoWebhook;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -23,6 +23,15 @@ import lombok.Setter;
 
 import java.time.Instant;
 
+/**
+ * Evento recibido desde una pasarela de pagos y registrado por Emma Perú.
+ * <p>
+ * Es un componente interno del módulo «Pagos», no una sección pública. Permite
+ * persistir la notificación antes de procesarla, validar idempotencia por proveedor
+ * y evento externo, conciliar eventos cuyo pago aún no se identifica y registrar
+ * errores o reintentos. El payload completo no se almacena, solo su hash, para evitar
+ * conservar datos sensibles. No se elimina físicamente para mantener auditoría.
+ */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -55,6 +64,9 @@ public class EventoWebhookPago {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /**
+     * Pago identificado, si pudo conciliarse; puede ser nulo para eventos pendientes.
+     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "payment_id")
     private Pago payment;
@@ -76,7 +88,7 @@ public class EventoWebhookPago {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
-    private WebhookEventStatus status;
+    private EstadoEventoWebhook status;
 
     @Column(name = "error_message", length = 500)
     private String errorMessage;

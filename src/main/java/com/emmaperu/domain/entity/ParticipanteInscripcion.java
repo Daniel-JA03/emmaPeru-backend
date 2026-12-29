@@ -1,6 +1,6 @@
 package com.emmaperu.domain.entity;
 
-import com.emmaperu.domain.enums.DocumentType;
+import com.emmaperu.domain.enums.TipoDocumento;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -21,6 +21,17 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Datos de una persona participante asociada a una {@link Inscripcion} de Emma Perú.
+ * <p>
+ * Permite identificar a quien interviene en una competencia, incluyendo su documento,
+ * contacto, modelo de vehículo y categoría elegida. Se captura en el paso de datos
+ * del wizard de Inscripción y se consulta desde el módulo «Inscripciones«. La
+ * categoría es opcional en persistencia porque no todos los tipos de entrada
+ * (por ejemplo, espectador) compiten; cuando exista, el servicio deberá validar que
+ * esté habilitada en el evento. El documento no se repite dentro de la misma
+ * inscripción.
+ */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -67,7 +78,7 @@ public class ParticipanteInscripcion extends EntidadAuditable {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "document_type", nullable = false, length = 20)
-    private DocumentType documentType;
+    private TipoDocumento documentType;
 
     @Column(name = "document_number", nullable = false, length = 30)
     private String documentNumber;
@@ -75,6 +86,9 @@ public class ParticipanteInscripcion extends EntidadAuditable {
     @Column(name = "car_model", length = 120)
     private String carModel;
 
+    /**
+     * Categoría de competencia del participante; opcional para entradas que no compiten.
+     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")
     private Categoria category;
